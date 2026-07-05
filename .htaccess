@@ -1,0 +1,30 @@
+RewriteEngine On
+
+# Ensure BASE_URL logic works correctly by setting an environment variable if needed
+# Or just route the requests transparently.
+
+# 1. Route /api/* to backend/api/*
+RewriteRule ^api(?:/(.*))?$ backend/api/$1 [L,QSA]
+
+# 2. Route /admin/* to backend/admin/*
+RewriteRule ^admin(?:/(.*))?$ backend/admin/$1 [L,QSA]
+
+# 3. Route assets, styles, scripts to frontend
+RewriteRule ^assets/(.*)$ frontend/assets/$1 [L,QSA]
+RewriteRule ^styles/(.*)$ frontend/styles/$1 [L,QSA]
+RewriteRule ^scripts/(.*)$ frontend/scripts/$1 [L,QSA]
+
+# 4. Prevent direct access to backend and frontend folders if accessed directly to avoid duplication
+# (Optional, but good for security)
+
+# 4. Route everything else to frontend/pages/
+# Only rewrite if it's not a real file or directory (like an image in uploads or css)
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_URI} !^/rent/frontend/
+RewriteCond %{REQUEST_URI} !^/rent/backend/
+RewriteCond %{REQUEST_URI} !^/rent/uploads/
+RewriteRule ^(.*)$ frontend/pages/$1 [L,QSA]
+
+# For the root URL specifically (http://localhost/rent/)
+RewriteRule ^$ frontend/pages/index.php [L,QSA]
